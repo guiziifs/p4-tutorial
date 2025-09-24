@@ -111,6 +111,7 @@ control MyIngress(inout headers hdr,
 
     action ipv4_forward(macAddr_t dstAddr, egressSpec_t port) {
         /*
+
             Action function for forwarding IPv4 packets.
 
             This function is responsible for forwarding IPv4 packets to the specified
@@ -146,15 +147,13 @@ control MyIngress(inout headers hdr,
     }
 
     apply {
-	if (hdr.ipv4.isValid()) {
-		if (hdr.tcp.isValid() {
-			drop();
-		} else if { 
-			mark_icmp_dscp();
-			ipv4_lpm.apply();	
-		} else {
-			ipv4_lpm.apply();
-		}
+	if (hdr.tcp.isValid()) {
+		drop();
+	} else if (hdr.ipv4.isValid() && hdr.ipv4.protocol == 1){ 
+		mark_icmp_dscp();
+		ipv4_lpm.apply();	
+	} else if (hdr.ipv4.isValid()){
+		ipv4_lpm.apply();
 	}
     }
 
